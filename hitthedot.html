@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Duck Shot Game – Levels & Dog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
+  
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+
+<script>
+// =====================================
+// Duck Shot Game (Flying Duck + Dog + Levels)
+// =====================================
+
+class GameScene extends Phaser.Scene {
+  constructor() {
+    super();
+    this.score = 0;
+    this.level = 1;
+    this.speed = 2;
+    this.missed = false;
+  }
+
+  preload() {}
+
+  create() {
+    // Background
+    this.cameras.main.setBackgroundColor('#87CEEB');
+
+    // UI
+    this.scoreText = this.add.text(20, 20, 'Score: 0', { fontSize: '22px', color: '#000' });
+    this.levelText = this.add.text(20, 50, 'Level: 1', { fontSize: '22px', color: '#000' });
+
+    // Flying Duck (ellipse looks like a duck body)
+    this.duck = this.add.ellipse(-40, 300, 50, 30, 0xFFD700);
+    this.duck.setInteractive();
+
+    // Dog (hidden initially)
+    this.dog = this.add.rectangle(400, 500, 80, 60, 0x8B4513);
+    this.dog.setVisible(false);
+
+    // Shoot duck
+    this.duck.on('pointerdown', () => {
+      this.hitDuck();
+    });
+
+    // Missed shot
+    this.input.on('pointerdown', (pointer, objects) => {
+      if (objects.length === 0 && !this.missed) {
+        this.showDog();
+      }
+    });
+  }
+
+  hitDuck() {
+    this.score += 10;
+    this.scoreText.setText('Score: ' + this.score);
+
+    // Level up every 50 points
+    if (this.score % 50 === 0) {
+      this.level++;
+      this.speed += 1;
+      this.levelText.setText('Level: ' + this.level);
+    }
+
+    this.resetDuck();
+  }
+
+  showDog() {
+    this.missed = true;
+    this.dog.setVisible(true);
+
+    this.time.delayedCall(1000, () => {
+      this.dog.setVisible(false);
+      this.missed = false;
+    });
+  }
+
+  resetDuck() {
+    this.duck.x = -40;
+    this.duck.y = Phaser.Math.Between(120, 400);
+  }
+
+  update() {
+    this.duck.x += this.speed;
+
+    // Duck flies away (miss)
+    if (this.duck.x > 840 && !this.missed) {
+      this.showDog();
+      this.resetDuck();
+    }
+  }
+}
+
+new Phaser.Game({
+  type: Phaser.AUTO,
+  width: 800,
+  height: 600,
+  scene: GameScene
+});
+</script>
+
+</body>
+</html>
